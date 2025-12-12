@@ -1,47 +1,65 @@
 # PetFriends - Microsserviços
 
-Dois microsserviços Spring Boot comunicando via RabbitMQ.
+Projeto com dois microsserviços Spring Boot que se comunicam via RabbitMQ e serviram como base para aplicar os exercícios do DR4-AT
 
-- **petfriends-almoxarifado** (porta 8081)
-- **petfriends-transporte** (porta 8082)
+## Microsserviços
 
-## Executar
+- **petfriends-almoxarifado** (porta 8081) - Gerencia estoque
+- **petfriends-transporte** (porta 8082) - Gerencia remessas
+
+## Executando o projeto
+
+Rodar o RabbitMQ com Docker Compose:
 
 ```bash
 docker-compose up -d
+```
+
+Rodar os microsserviços:
+
+```bash
 cd petfriends-almoxarifado && mvn spring-boot:run
 cd petfriends-transporte && mvn spring-boot:run
 ```
 
----
-
 ## Exercícios
 
-### 1. DDD - Entities, Repositories e Value Objects
+### 1. Transformar monólitos em microsserviços (DDD)
 
-**Almoxarifado:**
-- `domain/model/Estoque.java`
-- `domain/model/value_object/QuantidadeProduto.java`
-- `domain/repository/EstoqueRepository.java`
+#### 1.1 Entity e Repository do PetFriends_Almoxarifado
 
-**Transporte:**
-- `domain/model/Remessa.java`
-- `domain/model/value_object/Endereco.java`
-- `domain/repository/RemessaRepository.java`
+- Entity: [`petfriends-almoxarifado/.../domain/model/Estoque.java`](petfriends-almoxarifado/src/main/java/com/petfriends/almoxarifado/domain/model/Estoque.java)
+- Repository: [`petfriends-almoxarifado/.../domain/repository/EstoqueRepository.java`](petfriends-almoxarifado/src/main/java/com/petfriends/almoxarifado/domain/repository/EstoqueRepository.java)
 
-### 2. Domain Events
+#### 1.2 Value Object do PetFriends_Almoxarifado
 
-**2.1** A consulta de disponibilidade de produtos é afetada, pois depende do estoque atualizado via eventos.
+- [`petfriends-almoxarifado/.../domain/model/value_object/QuantidadeProduto.java`](petfriends-almoxarifado/src/main/java/com/petfriends/almoxarifado/domain/model/value_object/QuantidadeProduto.java)
 
-**2.2** Enviar só o ID exige que o consumidor busque os dados (acoplamento). Payload completo já entrega tudo pronto (desacoplado).
+#### 1.3 Entity e Repository do PetFriends_Transporte
 
-**2.3/2.4** DTOs dos eventos:
-- `infrastructure/messaging/dto/PedidoEventDTO.java`
+- Entity: [`petfriends-transporte/.../domain/model/Remessa.java`](petfriends-transporte/src/main/java/com/petfriends/transporte/domain/model/Remessa.java)
+- Repository: [`petfriends-transporte/.../domain/repository/RemessaRepository.java`](petfriends-transporte/src/main/java/com/petfriends/transporte/domain/repository/RemessaRepository.java)
 
-### 3. Event-Driven
+#### 1.4 Value Object do PetFriends_Transporte
 
-**Configuração RabbitMQ:**
-- `infrastructure/config/RabbitMQConfig.java`
+- [`petfriends-transporte/.../domain/model/value_object/Endereco.java`](petfriends-transporte/src/main/java/com/petfriends/transporte/domain/model/value_object/Endereco.java)
 
-**Listeners:**
-- `infrastructure/messaging/listener/PedidoEventListener.java`
+---
+
+### 3. Microsserviços Event-Driven
+
+#### 3.1 Configuração RabbitMQ do PetFriends_Almoxarifado
+
+- [`petfriends-almoxarifado/.../infrastructure/config/RabbitMQConfig.java`](petfriends-almoxarifado/src/main/java/com/petfriends/almoxarifado/infrastructure/config/RabbitMQConfig.java)
+
+#### 3.2 Listener de eventos do PetFriends_Almoxarifado
+
+- [`petfriends-almoxarifado/.../messaging/listener/PedidoEventListener.java`](petfriends-almoxarifado/src/main/java/com/petfriends/almoxarifado/infrastructure/messaging/listener/PedidoEventListener.java)
+
+#### 3.3 Configuração RabbitMQ do PetFriends_Transporte
+
+- [`petfriends-transporte/.../infrastructure/config/RabbitMQConfig.java`](petfriends-transporte/src/main/java/com/petfriends/transporte/infrastructure/config/RabbitMQConfig.java)
+
+#### 3.4 Listener de eventos do PetFriends_Transporte
+
+- [`petfriends-transporte/.../messaging/listener/PedidoEventListener.java`](petfriends-transporte/src/main/java/com/petfriends/transporte/infrastructure/messaging/listener/PedidoEventListener.java)
